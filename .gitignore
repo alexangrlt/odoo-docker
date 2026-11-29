@@ -1,10 +1,20 @@
-# Secrets — ne jamais commiter
+# Secrets — never commit
 .env
 .env.*
 !.env.example
 secrets/
 *.pem
 *.key
+
+# Private business data (price lists, quotes, exports, PDFs)
+data/
+Devis*/
+*.csv
+*.xlsx
+*.xlsm
+*.xls
+*.pdf
+!examples/*.csv
 
 # Python
 __pycache__/
@@ -18,7 +28,7 @@ venv/
 .idea/
 *.swp
 
-# Data
+# Docker / Runtime data
 odoo-db-data/
 odoo-web-data/
 *.log

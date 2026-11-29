@@ -52,9 +52,31 @@ docker pull ghcr.io/alexangrlt/odoo-docker:latest
 ├── addons/                  # Custom Odoo modules
 ├── config/
 │   └── odoo.conf            # Odoo server configuration
+├── examples/                # Fictional CSV templates for import scripts
+├── scripts/                 # Odoo XML-RPC utility scripts (stdlib Python)
+├── .dockerignore            # Keeps secrets and private data out of Docker builds
 ├── .env.example             # Environment variables template
 ├── docker-compose.yml       # Odoo 18 + PostgreSQL 15 orchestration
 └── Dockerfile               # Custom Odoo 18 image definition
+```
+
+> Local private files (price lists, exports, quotes, PDFs) belong in `./data/`, which is excluded from both Git (`.gitignore`) and Docker builds (`.dockerignore`).
+
+---
+
+## Utility Scripts
+
+Standard-library Python scripts in `scripts/` read their configuration from `.env` (or CLI flags) so no credentials or business files are hardcoded:
+
+```bash
+# Dry-run validation against sample CSV
+python3 scripts/update_location_odoo.py --csv examples/location_update.example.csv --dry-run
+
+# Update monthly rental / amortization fields in Odoo
+python3 scripts/update_location_odoo.py
+
+# Extract embedded product images from an Excel file and upload to Odoo
+python3 scripts/import_images_odoo.py
 ```
 
 ---
@@ -68,6 +90,7 @@ On every push to `main` (or manual `workflow_dispatch`), GitHub Actions:
 
 ## Security Practices
 
-- Secrets are kept out of version control via a local `.env` file (excluded in `.gitignore`).
+- Secrets are kept out of version control via a local `.env` file (excluded in `.gitignore` and `.dockerignore`).
+- Private business data (`data/`, `*.csv`, `*.xlsx`, `*.xlsm`, `*.pdf`) is gitignored by default; only explicit fictional samples under `examples/` are tracked.
 - The CI/CD workflow uses scoped, least-privilege permissions (`contents: read`, `packages: write`) with the automatic `GITHUB_TOKEN`.
 - PostgreSQL starts with a healthcheck before Odoo boots (`condition: service_healthy`).
